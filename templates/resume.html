@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Resume Builder</title>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Roboto', sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: #f4f7f6;
+            color: #333;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+            display: flex;
+            gap: 20px;
+        }
+        .form-section {
+            flex: 1;
+            background-color: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        .form-section h1 {
+            font-size: 2rem;
+            margin-bottom: 20px;
+            color: #1C39BB;
+        }
+        .form-section label {
+            display: block;
+            margin: 10px 0 5px;
+            font-weight: 500;
+            color: #555;
+        }
+        .form-section input, .form-section textarea, .form-section select {
+            width: 100%;
+            padding: 10px;
+            margin-bottom: 15px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 1rem;
+        }
+        .form-section button {
+            padding: 10px 20px;
+            background-color: #1C39BB;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            font-size: 1rem;
+            cursor: pointer;
+        }
+        .form-section button:hover {
+            background-color: #152F7D;
+        }
+        .chatbot-section {
+            flex: 1;
+            background-color: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        .chatbot-section h2 {
+            font-size: 1.5rem;
+            margin-bottom: 20px;
+            color: #1C39BB;
+        }
+        .chatbot-window {
+            height: 300px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            padding: 10px;
+            overflow-y: auto;
+            margin-bottom: 10px;
+            background-color: #f9f9f9;
+        }
+        .chatbot-input {
+            display: flex;
+            gap: 10px;
+        }
+        .chatbot-input input {
+            flex: 1;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 1rem;
+        }
+        .chatbot-input button {
+            padding: 10px 20px;
+            background-color: #1C39BB;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+        .chatbot-input button:hover {
+            background-color: #152F7D;
+        }
+        .flash-messages {
+            margin-top: 20px;
+        }
+        .flash-messages ul {
+            list-style: none;
+            padding: 0;
+        }
+        .flash-messages li {
+            padding: 10px;
+            margin-bottom: 10px;
+            border-radius: 5px;
+            background-color: #ffebee;
+            color: #c62828;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Resume Form Section -->
+        <div class="form-section">
+            <h1>Build Your Resume</h1>
+            <form method="POST">
+                <label for="name">Full Name:</label>
+                <input type="text" id="name" name="name" required>
+                <label for="email">Email:</label>
+                <input type="email" id="email" name="email" required>
+                <label for="phone">Phone:</label>
+                <input type="tel" id="phone" name="phone" required>
+                <label for="education">Education:</label>
+                <textarea id="education" name="education" required></textarea>
+                <label for="experience">Work Experience:</label>
+                <textarea id="experience" name="experience" required></textarea>
+                <label for="skills">Skills:</label>
+                <textarea id="skills" name="skills" required></textarea>
+                <label for="achievements">Achievements:</label>
+                <textarea id="achievements" name="achievements" required></textarea>
+                <label for="template">Choose Template:</label>
+                <select id="template" name="template" required>
+                    {% for template in templates %}
+                        <option value="{{ template }}">{{ template }}</option>
+                    {% endfor %}
+                </select>
+                <button type="submit">Generate Resume</button>
+            </form>
+
+            <!-- Flash Messages -->
+            <div class="flash-messages">
+                {% with messages = get_flashed_messages() %}
+                    {% if messages %}
+                        <ul>
+                            {% for message in messages %}
+                                <li>{{ message }}</li>
+                            {% endfor %}
+                        </ul>
+                    {% endif %}
+                {% endwith %}
+            </div>
+
+            <!-- Credit Request Form -->
+            <form method="POST" action="{{ url_for('request_credits') }}">
+                <label for="credits">Request Additional Credits:</label>
+                <input type="number" id="credits" name="credits" min="1" required>
+                <button type="submit">Request</button>
+            </form>
+        </div>
+
+        <!-- AI Chatbot Section -->
+        <div class="chatbot-section">
+            <h2>AI Resume Assistant</h2>
+            <div class="chatbot-window" id="chatbot-window">
+                <p>AI: Hello! I'm here to help you build your resume. What job are you looking for?</p>
+            </div>
+            <div class="chatbot-input">
+                <input type="text" id="user-input" placeholder="Type your message...">
+                <button onclick="sendMessage()">Send</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        async function sendMessage() {
+            const userInput = document.getElementById('user-input').value;
+            const chatbotWindow = document.getElementById('chatbot-window');
+
+            // Display user's message
+            chatbotWindow.innerHTML += `<p>You: ${userInput}</p>`;
+
+            // Call backend for AI response
+            const response = await fetch("/chat", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                },
+                body: JSON.stringify({ message: userInput }),
+            });
+            const data = await response.json();
+            chatbotWindow.innerHTML += `<p>AI: ${data.response}</p>`;
+
+            // Clear input field
+            document.getElementById('user-input').value = '';
+
+            // Scroll to the bottom of the chat window
+            chatbotWindow.scrollTop = chatbotWindow.scrollHeight;
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: #1C39BB; /* Persian Blue */
+            color: white;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        h1, h2, h3 {
+            color: white;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 20px;
+            background-color: white;
+            color: #1C39BB;
+        }
+        table, th, td {
+            border: 1px solid #1C39BB;
+        }
+        th, td {
+            padding: 8px;
+            text-align: left;
+        }
+        th {
+            background-color: #f4f4f4;
+        }
+        a {
+            color: #1C39BB;
+            text-decoration: none;
+        }
+        a:hover {
+            text-decoration: underline;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Admin Dashboard</h1>
+
+        <!-- Resume Analytics -->
+        <h2>Resume Analytics</h2>
+        <p>Total Resumes Generated: <strong>{{ total_resumes }}</strong></p>
+
+        <h3>Resumes Generated Per User</h3>
+        <table>
+            <thead>
+                <tr>
+                    <th>Username</th>
+                    <th>Resumes Generated</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for username, count in user_stats %}
+                    <tr>
+                        <td>{{ username }}</td>
+                        <td>{{ count }}</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+        <!-- Template Usage -->
+        <h2>Template Usage</h2>
+        <table>
+            <thead>
+                <tr>
+                    <th>Template</th>
+                    <th>Usage Count</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for template, count in template_stats %}
+                    <tr>
+                        <td>{{ template }}</td>
+                        <td>{{ count }}</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+        <!-- Credit Requests -->
+        <h2>Pending Credit Requests</h2>
+        <table>
+            <thead>
+                <tr>
+                    <th>Username</th>
+                    <th>Requested Credits</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for request in credit_requests %}
+                    <tr>
+                        <td>{{ request[1] }}</td>
+                        <td>{{ request[2] }}</td>
+                        <td><a href="{{ url_for('approve_credit', request_id=request[0]) }}">Approve</a></td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</body>
+</html>
